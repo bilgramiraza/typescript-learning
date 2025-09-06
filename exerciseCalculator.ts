@@ -1,3 +1,8 @@
+interface ExerciseValues {
+  dailyTarget: number,
+  dailyHrs: number[],
+};
+
 interface ExerciseResult {
   totalDays: number,
   trainingDays: number,
@@ -8,7 +13,31 @@ interface ExerciseResult {
   reason: string,
 };
 
-const calculateExercises = (dailyHours: number[], dailyTarget: number): ExerciseResult => {
+const parseExerciseArguments = (args: string[]): ExerciseValues => {
+  if (args.length < 4) throw new Error('Arguments Missing. Expected Syntax calculateBmi 2 1.5 [...]');
+
+  let dailyTarget: number = 0;
+  let dailyHrs: number[] = [];
+
+  if (!isNaN(Number(args[2]))) {
+    dailyTarget = Number(args[2]);
+  } else {
+    throw new Error('Non Valid Numbers provided');
+  }
+  for (let i: number = 3; i < args.length; i++) {
+    if (!isNaN(Number(args[i]))) {
+      dailyHrs[i - 3] = Number(args[i]);
+    } else {
+      throw new Error('Non Valid Numbers provided');
+    }
+  }
+  return {
+    dailyTarget,
+    dailyHrs,
+  }
+};
+
+const calculateExercises = (dailyTarget: number, dailyHours: number[]): ExerciseResult => {
   if (!dailyHours.length) throw new Error('Cannot Calculate with Zero Days');
   if (!dailyTarget) throw new Error('Target too Low, Aim Higher');
 
@@ -45,7 +74,8 @@ const calculateExercises = (dailyHours: number[], dailyTarget: number): Exercise
 };
 
 try {
-  console.log(calculateExercises([3, 0, 2, 4.5, 0, 3, 1], 2));
+  const { dailyTarget, dailyHrs }: ExerciseValues = parseExerciseArguments(process.argv);
+  console.log(calculateExercises(dailyTarget, dailyHrs));
 } catch (err: unknown) {
   let ErrorMsg = 'Something\'s wrong: ';
   if (err instanceof Error) ErrorMsg += err.message;
