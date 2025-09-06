@@ -24,7 +24,7 @@ app.get('/bmi', (req, res) => {
   const height: number = Number(req.query.height);
   const weight: number = Number(req.query.weight);
 
-  const bmi: string = calculateBmi(height, weight);
+  const bmi: string = calculateBmi({ height, weight });
 
   return res.status(200).json({
     height,

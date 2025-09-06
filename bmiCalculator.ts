@@ -18,7 +18,7 @@ const parseArguments = (args: string[]): BmiValues => {
 };
 
 
-const calculateBmi = (height: number, weight: number): string => {
+const calculateBmi = ({ height, weight }: BmiValues): string => {
   if (!height || !weight) throw new Error('Invalid Height/Weight Provided');
   const bmi: number = weight / ((height / 100) ** 2);
 
@@ -35,7 +35,7 @@ const calculateBmi = (height: number, weight: number): string => {
 if (require.main === module) {
   try {
     const { height, weight }: BmiValues = parseArguments(process.argv);
-    console.log(calculateBmi(height, weight));
+    console.log(calculateBmi({ height, weight }));
   } catch (err: unknown) {
     let ErrorMsg = 'Something\'s wrong: ';
     if (err instanceof Error) ErrorMsg += err.message;
