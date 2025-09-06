@@ -3,7 +3,7 @@ interface BmiValues {
   weight: number,
 };
 
-const parseBmiArguments = (args: string[]): BmiValues => {
+const parseArguments = (args: string[]): BmiValues => {
   if (args.length < 4) throw new Error('Arguments Missing. Expected Syntax calculateBmi 180 75');
   if (args.length > 4) throw new Error('Arguments Missing. Expected Syntax bmiCalculator 180 75');
 
@@ -32,11 +32,14 @@ const calculateBmi = (height: number, weight: number): string => {
   else return 'Obese (Class III)';
 };
 
-try {
-  const { height, weight }: BmiValues = parseBmiArguments(process.argv);
-  console.log(calculateBmi(height, weight));
-} catch (err: unknown) {
-  let ErrorMsg = 'Something\'s wrong: ';
-  if (err instanceof Error) ErrorMsg += err.message;
-  console.error(ErrorMsg);
+if (require.main === module) {
+  try {
+    const { height, weight }: BmiValues = parseArguments(process.argv);
+    console.log(calculateBmi(height, weight));
+  } catch (err: unknown) {
+    let ErrorMsg = 'Something\'s wrong: ';
+    if (err instanceof Error) ErrorMsg += err.message;
+    console.error(ErrorMsg);
+  }
 }
+export default calculateBmi;
