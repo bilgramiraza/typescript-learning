@@ -1,3 +1,22 @@
+interface BmiValues {
+  height: number,
+  weight: number,
+};
+
+const parseBmiArguments = (args: string[]): BmiValues => {
+  if (args.length < 4) throw new Error('Arguments Missing. Expected Syntax calculateBmi 180 75');
+  if (args.length > 4) throw new Error('Arguments Missing. Expected Syntax bmiCalculator 180 75');
+
+  if (!isNaN(Number(args[2])) && !isNaN(Number(args[3]))) {
+    return {
+      height: Number(args[2]),
+      weight: Number(args[3])
+    };
+  } else {
+    throw new Error('Non Valid Numbers provided');
+  }
+};
+
 
 const calculateBmi = (height: number, weight: number): string => {
   if (!height || !weight) throw new Error('Invalid Height/Weight Provided');
@@ -14,8 +33,8 @@ const calculateBmi = (height: number, weight: number): string => {
 };
 
 try {
-  console.log(calculateBmi(180, 74));
-  // console.log(calculateBmi(180, NaN));
+  const { height, weight }: BmiValues = parseBmiArguments(process.argv);
+  console.log(calculateBmi(height, weight));
 } catch (err: unknown) {
   let ErrorMsg = 'Something\'s wrong: ';
   if (err instanceof Error) ErrorMsg += err.message;
