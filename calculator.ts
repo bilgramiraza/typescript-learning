@@ -13,7 +13,7 @@ const parseArguments = (args: string[]): CalculatorValues => {
   if (args.length > 5)
     throw new Error("Arguments Missing. Expected Syntax 'calculator 5 5 '+''");
 
-  let values: Partial<CalculatorValues> = {};
+  const values: Partial<CalculatorValues> = {};
   if (!isNaN(Number(args[2])) && !isNaN(Number(args[3]))) {
     values.value1 = Number(args[2]);
     values.value2 = Number(args[3]);
