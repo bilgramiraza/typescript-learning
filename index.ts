@@ -1,6 +1,7 @@
 import express from "express";
 import calculateBmi from "./bmiCalculator";
 import calculator, { Operation } from "./calculator";
+import calculateExercises from "./exerciseCalculator";
 
 const app = express();
 
@@ -54,6 +55,38 @@ app.post("/calculate", (req, res) => {
   );
 
   return res.status(200).json({ result });
+});
+
+app.post("/exercise", (req, res) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  const { dailyExercise, target } = req.body;
+
+  const dailyTarget: number = Number(target);
+
+  if (!dailyTarget || isNaN(dailyTarget)) {
+    return res
+      .status(400)
+      .json({ error: "Exercise Target Provided Is not a Number" });
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  if (!dailyExercise || !dailyExercise.length) {
+    return res
+      .status(400)
+      .json({ error: "Daily Exercise Hours cannot be empty" });
+  }
+  const dailyHrs: number[] = dailyExercise.map((hrs: string) => Number(hrs));
+
+  for (const hrs of dailyHrs) {
+    if (isNaN(hrs)) {
+      return res
+        .status(400)
+        .json({ error: "Daily Exercise Array contains Non Numbers" });
+    }
+  }
+
+  const result = calculateExercises(dailyTarget, dailyHrs);
+
+  return res.status(200).json(result);
 });
 
 const PORT = 3003;
