@@ -63,13 +63,17 @@ app.post("/exercise", (req, res) => {
 
   const dailyTarget: number = Number(target);
 
-  if (!dailyTarget || isNaN(dailyTarget)) {
+  if (!dailyTarget || !dailyExercise) {
+    return res.status(400).json({ error: "Parameters Missing" });
+  }
+
+  if (isNaN(dailyTarget)) {
     return res
       .status(400)
       .json({ error: "Exercise Target Provided Is not a Number" });
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  if (!dailyExercise || !dailyExercise.length) {
+  if (!dailyExercise.length) {
     return res
       .status(400)
       .json({ error: "Daily Exercise Hours cannot be empty" });
