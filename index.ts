@@ -4,6 +4,7 @@ import calculator, { Operation } from "./calculator";
 import calculateExercises from "./exerciseCalculator";
 
 const app = express();
+app.use(express.json());
 
 app.get("/ping", (_req, res) => {
   console.log("pong");
@@ -38,14 +39,22 @@ app.get("/bmi", (req, res) => {
 });
 
 app.post("/calculate", (req, res) => {
+  console.log(req.body);
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const { value1, value2, operator } = req.body;
 
-  if (!value1 || isNaN(Number(value1))) {
+  if (!value1 || !value2 || !operator || typeof operator !== "string") {
+    return res.status(400).json({ error: "Parameters Missing" });
+  }
+
+  if (isNaN(Number(value1))) {
     return res.status(400).json({ error: "Value 1 Is not a Number" });
   }
-  if (!value2 || isNaN(Number(value1))) {
+  if (isNaN(Number(value1))) {
     return res.status(400).json({ error: "Value 2 Is not a Number" });
+  }
+  if (!["*", "/", "+"].includes(operator)) {
+    return res.status(400).json({ error: "Invalid Operator" });
   }
 
   const result = calculator(
@@ -59,11 +68,11 @@ app.post("/calculate", (req, res) => {
 
 app.post("/exercise", (req, res) => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const { dailyExercise, target } = req.body;
+  const { dailyExercises, target } = req.body;
 
   const dailyTarget: number = Number(target);
 
-  if (!dailyTarget || !dailyExercise) {
+  if (!dailyTarget || !dailyExercises) {
     return res.status(400).json({ error: "Parameters Missing" });
   }
 
@@ -72,13 +81,14 @@ app.post("/exercise", (req, res) => {
       .status(400)
       .json({ error: "Exercise Target Provided Is not a Number" });
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  if (!dailyExercise.length) {
+  if (!Array.isArray(dailyExercises) || !dailyExercises.length) {
     return res
       .status(400)
       .json({ error: "Daily Exercise Hours cannot be empty" });
   }
-  const dailyHrs: number[] = dailyExercise.map((hrs: string) => Number(hrs));
+  const dailyHrs: number[] = dailyExercises.map((hrs: string | number) =>
+    Number(hrs),
+  );
 
   for (const hrs of dailyHrs) {
     if (isNaN(hrs)) {
